@@ -11,7 +11,6 @@ function App() {
   const [answer, setAnswer] = useState('')
   const [result, setResult] = useState<string | null>(null)
 
-  // Fetch the backend's hello message on load
   useEffect(() => {
     fetch('/api/hello')
       .then((response) => response.json())
@@ -22,8 +21,9 @@ function App() {
       .catch(() => setStatus('error'))
   }, [])
 
-  // Fetch the question when the topic changes
-  useEffect(() => {
+  const [currentQuestion, setCurrentQuestion] = useState<any>(null) // Store the current question details
+
+  const fetchQuestion = () => {
     fetch(`/api/question/${questionTopic}`)
       .then((response) => response.json())
       .then((data) => {
@@ -31,9 +31,16 @@ function App() {
           setQuestion('Error fetching question.')
         } else {
           setQuestion(data.question)
+          setCurrentQuestion(data) // Store the full question details
+          setResult(null) // Clear the result for the new question
+          setAnswer('') // Clear the answer input
         }
       })
       .catch(() => setQuestion('Error fetching question.'))
+  }
+
+  useEffect(() => {
+    fetchQuestion()
   }, [questionTopic])
 
   const handleAnswerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,20 +49,19 @@ function App() {
 
   const handleQuestionTopicChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setQuestionTopic(e.target.value as QuestionTopic)
-    setAnswer('') // Reset the answer when the topic changes
-    setResult(null) // Clear the result when the topic changes
   }
 
   const handleSubmit = () => {
     fetch('/api/check-answer', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic: questionTopic, answer }),
+      body: JSON.stringify({ topic: questionTopic, answer, question: currentQuestion }),
     })
       .then((response) => response.json())
       .then((data) => {
         if (data.result === 'correct') {
-          setResult('Correct!')
+          setResult('Correct! Generating a new question...')
+          setTimeout(fetchQuestion, 2000) // Generate a new question after 2 seconds
         } else if (data.result === 'incorrect') {
           setResult(`Incorrect. The correct answer is: ${data.correct_answer}`)
         } else {
@@ -85,6 +91,15 @@ function App() {
       </div>
       <div>
         <p><strong>Question:</strong> {question}</p>
+        {questionTopic === 'stoichiometry' && (
+          <p><em>Enter the balanced equation with hashtags (e.g., #2H2 + #O2 -&gt; #2H2O) and the moles of product.</em></p>
+        )}
+        {questionTopic === 'balancing' && (
+          <p><em>Enter the balanced equation (e.g., 2H2 + O2 -&gt; 2H2O).</em></p>
+        )}
+        {questionTopic === 'molarity' && (
+          <p><em>Enter the molarity (e.g., 2.5).</em></p>
+        )}
       </div>
       <div>
         <label htmlFor="answer">Enter your answer: </label>
