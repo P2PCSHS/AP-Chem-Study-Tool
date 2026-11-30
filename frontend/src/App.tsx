@@ -8,6 +8,7 @@ function App() {
   const [status, setStatus] = useState<Status>('loading')
   const [questionTopic, setQuestionTopic] = useState<QuestionTopic>('stoichiometry')
   const [question, setQuestion] = useState('')
+  const [questionId, setQuestionId] = useState<string | null>(null) // Store the question ID
   const [answer, setAnswer] = useState('')
   const [result, setResult] = useState<string | null>(null)
 
@@ -31,6 +32,7 @@ function App() {
           setQuestion('Error fetching question.')
         } else {
           setQuestion(data.question)
+          setQuestionId(data.id) // Store the question ID
         }
       })
       .catch(() => setQuestion('Error fetching question.'))
@@ -47,28 +49,28 @@ function App() {
   }
 
   const handleSubmit = () => {
-    if (!validateAnswer(questionTopic, answer)) {
-      setResult('Invalid answer format. Please check your input.');
-      return;
+    if (!questionId) {
+      setResult('Error: No question ID found.')
+      return
     }
-  
+
     fetch('/api/check-answer', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic: questionTopic, answer: answer.trim() }),
+      body: JSON.stringify({ id: questionId, answer: answer.trim() }), // Include the question ID
     })
       .then((response) => response.json())
       .then((data) => {
         if (data.result === 'correct') {
-          setResult('Correct!');
+          setResult('Correct!')
         } else if (data.result === 'incorrect') {
-          setResult(`Incorrect. The correct answer is: ${JSON.stringify(data.correct_answer)}`);
+          setResult(`Incorrect. The correct answer is: ${JSON.stringify(data.correct_answer)}`)
         } else {
-          setResult('Error checking answer.');
+          setResult('Error checking answer.')
         }
       })
-      .catch(() => setResult('Error checking answer.'));
-  };
+      .catch(() => setResult('Error checking answer.'))
+  }
 
   return (
     <main>

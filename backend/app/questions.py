@@ -21,7 +21,7 @@ class Questions:
         Generates a stoichiometry question with limiting reagent calculations.
         Example: "Given 3 moles of H2 and 2 moles of O2, how many moles of H2O are produced?"
         """
-        # Define 8 different reactions with their mole ratios
+        # Define reactions with their mole ratios
         reactions = [
             {"reactants": {"H2": 2, "O2": 1}, "products": {"H2O": 2}},  # 2H2 + O2 -> 2H2O
             {"reactants": {"N2": 1, "H2": 3}, "products": {"NH3": 2}},  # N2 + 3H2 -> 2NH3
@@ -39,12 +39,13 @@ class Questions:
         limiting_reagent = None
         limiting_moles = float("inf")
         for reactant, ratio in reaction["reactants"].items():
+            # Calculate how many "reaction units" can be formed with the available moles
             available_moles = reactant_moles[reactant] / ratio
             if available_moles < limiting_moles:
                 limiting_moles = available_moles
                 limiting_reagent = reactant
 
-        # Calculate the amount of each product formed
+        # Calculate the amount of each product formed based on the limiting reagent
         product_moles = {
             product: round(ratio * limiting_moles, 2)
             for product, ratio in reaction["products"].items()

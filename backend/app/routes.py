@@ -5,10 +5,14 @@ Add new endpoints here, or create more blueprints as the project grows.
 
 from flask import Blueprint, jsonify, request
 import json
-
 from app.questions import Questions
 
 api = Blueprint("api", __name__)
+
+# In-memory storage for questions
+QUESTIONS = {}
+QUESTION_COUNTER = 0  # Global counter for assigning unique IDs to questions
+
 
 @api.get("/hello")
 def hello():
@@ -25,10 +29,18 @@ def health():
 @api.get("/question/<topic>")
 def get_question(topic):
     """Send a question based on the selected topic."""
+    global QUESTION_COUNTER  # Use the global counter to assign IDs
     question_data = Questions.get_question(topic)
     if "error" in question_data:
         return jsonify(question_data), 400
-    return jsonify(question_data)
+
+    # Increment the counter and assign the ID
+    QUESTION_COUNTER += 1
+    question_id = str(QUESTION_COUNTER)
+    QUESTIONS[question_id] = question_data
+
+    # Return the question (without the answer) and its ID
+    return jsonify({"id": question_id, "question": question_data["question"]})
 
 
 def validate_user_answer(topic, user_answer):
@@ -47,56 +59,40 @@ def validate_user_answer(topic, user_answer):
 def check_answer():
     """Check the answer sent from the frontend."""
     data = request.get_json()
-    topic = data.get("topic")
-    answer = data.get("answer")
+    question_id = data.get("id")
+    user_answer = data.get("answer")
 
-    if not topic or not answer:
-        return jsonify({"error": "Missing topic or answer"}), 400
+    if not question_id or not user_answer:
+        return jsonify({"error": "Missing question ID or answer"}), 400
 
-    # Get the correct answer from the generated question
-    question_data = Questions.get_question(topic)
-    correct_answer = question_data.get("answer")
+    # Retrieve the question from memory
+    question_data = QUESTIONS.get(question_id)
+    if not question_data:
+        return jsonify({"error": "Invalid question ID"}), 400
 
-    if not correct_answer:
-        return jsonify({"error": "Invalid topic"}), 400
+    # Get the correct answer
+    correct_answer = question_data["answer"]
 
-    # Normalize and compare answers
-    if topic == "stoichiometry":
-        try:
-            # Parse the user's answer
-            user_answer = json.loads(answer)
+    # Parse the user's answer
+    try:
+        user_answer = json.loads(user_answer)
+    except json.JSONDecodeError:
+        return jsonify({"error": "Invalid answer format"}), 400
 
-            # Validate the user's answer format
-            validation_error = validate_user_answer(topic, user_answer)
-            if validation_error:
-                return jsonify({"error": validation_error}), 400
+    # Validate the user's answer
+    validation_error = validate_user_answer(question_data["type"], user_answer)
+    if validation_error:
+        return jsonify({"error": validation_error}), 400
 
-            # Extract correct values
-            correct_products = correct_answer["products"]
-            correct_limiting_reagent = correct_answer["limiting_reagent"]
-
-            # Compare limiting reagent and product amounts
-            if (
-                user_answer["limiting_reagent"].strip().lower()
-                == correct_limiting_reagent.strip().lower()
-                and all(
-                    abs(user_answer["products"].get(k, 0) - v) < 0.01
-                    for k, v in correct_products.items()
-                )
-            ):
-                return jsonify({"result": "correct"})
-            else:
-                return jsonify(
-                    {
-                        "result": "incorrect",
-                        "correct_answer": correct_answer,
-                    }
-                )
-        except (ValueError, KeyError) as e:
-            return jsonify({"error": f"Invalid answer format: {e}"}), 400
-
-    # Other topics (direct comparison)
-    if answer.strip().lower() == correct_answer.strip().lower():
+    # Compare the user's answer with the correct answer
+    if (
+        user_answer["limiting_reagent"].strip().lower()
+        == correct_answer["limiting_reagent"].strip().lower()
+        and all(
+            abs(user_answer["products"].get(k, 0) - v) < 0.01
+            for k, v in correct_answer["products"].items()
+        )
+    ):
         return jsonify({"result": "correct"})
     else:
         return jsonify({"result": "incorrect", "correct_answer": correct_answer})
