@@ -47,23 +47,28 @@ function App() {
   }
 
   const handleSubmit = () => {
+    if (!validateAnswer(questionTopic, answer)) {
+      setResult('Invalid answer format. Please check your input.');
+      return;
+    }
+  
     fetch('/api/check-answer', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic: questionTopic, answer }),
+      body: JSON.stringify({ topic: questionTopic, answer: answer.trim() }),
     })
       .then((response) => response.json())
       .then((data) => {
         if (data.result === 'correct') {
-          setResult('Correct!')
+          setResult('Correct!');
         } else if (data.result === 'incorrect') {
-          setResult(`Incorrect. The correct answer is: ${data.correct_answer}`)
+          setResult(`Incorrect. The correct answer is: ${JSON.stringify(data.correct_answer)}`);
         } else {
-          setResult('Error checking answer.')
+          setResult('Error checking answer.');
         }
       })
-      .catch(() => setResult('Error checking answer.'))
-  }
+      .catch(() => setResult('Error checking answer.'));
+  };
 
   return (
     <main>
@@ -101,5 +106,25 @@ function App() {
     </main>
   )
 }
+
+const validateAnswer = (topic: QuestionTopic, answer: string): boolean => {
+  if (topic === 'stoichiometry') {
+    try {
+      const parsed = JSON.parse(answer);
+      return (
+        typeof parsed.limiting_reagent === 'string' &&
+        typeof parsed.products === 'object' &&
+        Object.values(parsed.products).every((value) => typeof value === 'number')
+      );
+    } catch {
+      return false;
+    }
+  } else if (topic === 'balancing') {
+    return /^[A-Za-z0-9\s\+\->]+$/.test(answer.trim()); // Simple regex for chemical equations
+  } else if (topic === 'molarity') {
+    return !isNaN(parseFloat(answer.trim())); // Check if it's a valid number
+  }
+  return false;
+};
 
 export default App

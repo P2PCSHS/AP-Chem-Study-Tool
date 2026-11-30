@@ -27,10 +27,6 @@ class Questions:
             {"reactants": {"N2": 1, "H2": 3}, "products": {"NH3": 2}},  # N2 + 3H2 -> 2NH3
             {"reactants": {"C3H8": 1, "O2": 5}, "products": {"CO2": 3, "H2O": 4}},  # C3H8 + 5O2 -> 3CO2 + 4H2O
             {"reactants": {"CH4": 1, "O2": 2}, "products": {"CO2": 1, "H2O": 2}},  # CH4 + 2O2 -> CO2 + 2H2O
-            {"reactants": {"Fe": 4, "O2": 3}, "products": {"Fe2O3": 2}},  # 4Fe + 3O2 -> 2Fe2O3
-            {"reactants": {"C2H6": 2, "O2": 7}, "products": {"CO2": 4, "H2O": 6}},  # 2C2H6 + 7O2 -> 4CO2 + 6H2O
-            {"reactants": {"HCl": 2, "NaOH": 1}, "products": {"NaCl": 1, "H2O": 1}},  # 2HCl + NaOH -> NaCl + H2O
-            {"reactants": {"CaCO3": 1, "HCl": 2}, "products": {"CaCl2": 1, "CO2": 1, "H2O": 1}},  # CaCO3 + 2HCl -> CaCl2 + CO2 + H2O
         ]
 
         # Randomly select a reaction
@@ -58,9 +54,6 @@ class Questions:
         reactants_str = " and ".join(
             [f"{moles} moles of {reactant}" for reactant, moles in reactant_moles.items()]
         )
-        products_str = ", ".join(
-            [f"{moles} moles of {product}" for product, moles in product_moles.items()]
-        )
         question = (
             f"Given {reactants_str}, what is the limiting reagent and how many moles of each product are formed? "
             f"The reaction is: {Questions.format_reaction(reaction)}"
@@ -84,7 +77,7 @@ class Questions:
             [f"{coef}{compound}" for compound, coef in reaction["reactants"].items()]
         )
         products = " + ".join(
-            [f"#{compound}" for compound, coef in reaction["products"].items()]
+            [f"{coef}{compound}" for compound, coef in reaction["products"].items()]
         )
         return f"{reactants} -> {products}"
 
