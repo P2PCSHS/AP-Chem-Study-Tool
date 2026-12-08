@@ -59,15 +59,25 @@ def validate_user_answer(topic, user_answer):
 def check_answer():
     """Check the answer sent from the frontend."""
     data = request.get_json()
+
+    "debugging"
+    print("data",data)
+
     question_id = data.get("id")
     user_answer = data.get("answer")
 
     if not question_id or not user_answer:
+        """Debugging print statement"""
+        print("fail:no id or answer")
         return jsonify({"error": "Missing question ID or answer"}), 400
 
     # Retrieve the question from memory
     question_data = QUESTIONS.get(question_id)
     if not question_data:
+        
+        """debugging"""
+        print("fail: bad question id")
+
         return jsonify({"error": "Invalid question ID"}), 400
 
     # Get the correct answer
@@ -75,24 +85,49 @@ def check_answer():
 
     # Parse the user's answer
     try:
-        user_answer = json.loads(user_answer)
+        parts=user_answer.split(",")
+        user_answer={
+            "limiting_reagent":parts[0],
+            "products":{
+                "H2O":float(parts[1])
+            }
+        }
     except json.JSONDecodeError:
+        """debugging"""
+        print("fail:bad answer format")
         return jsonify({"error": "Invalid answer format"}), 400
 
     # Validate the user's answer
     validation_error = validate_user_answer(question_data["type"], user_answer)
     if validation_error:
+        """debugging"""
+        print("fail:", validation_error)
         return jsonify({"error": validation_error}), 400
 
     # Compare the user's answer with the correct answer
-    if (
+    limiting_correct=(
         user_answer["limiting_reagent"].strip().lower()
-        == correct_answer["limiting_reagent"].strip().lower()
-        and all(
-            abs(user_answer["products"].get(k, 0) - v) < 0.01
+        ==
+        correct_answer["limiting_reagent"].strip().lower()
+    )
+    products_correct=all(
+        abs(user_answer["products"].get(k, 0) - v) < 0.01
             for k, v in correct_answer["products"].items()
-        )
-    ):
+    )    
+
+
+    """Debugging print statements"""
+    print("User answer:", user_answer)
+
+    print("Correct answer:", correct_answer)
+    print("Limiting correct:", limiting_correct)
+    print("Products correct:", products_correct)
+    if limiting_correct and products_correct:
         return jsonify({"result": "correct"})
     else:
-        return jsonify({"result": "incorrect", "correct_answer": correct_answer})
+        return jsonify({
+            "result": "incorrect", 
+            "correct_answer": correct_answer, 
+            "limiting_reagent_correct":limiting_correct, 
+            "products_correct":products_correct
+        })

@@ -66,7 +66,7 @@ class Questions:
             "products": product_moles,
         }
 
-        return {"question": question, "answer": answer}
+        return {"question": question, "answer": answer, "type":"stoichiometry"}
 
     @staticmethod
     def format_reaction(reaction):
@@ -99,7 +99,7 @@ class Questions:
         question = f"Balance the equation: {selected['equation']}"
         answer = selected["answer"]
 
-        return {"question": question, "answer": answer}
+        return {"question": question, "answer": answer, "type":"balancing"}
 
    # Temp that is just a placeholder so we could have 3
     @staticmethod
@@ -115,4 +115,4 @@ class Questions:
         question = f"What is the molarity of a solution with {moles} moles of solute in {volume} liters of solution?"
         answer = str(molarity)
 
-        return {"question": question, "answer": answer}
+        return {"question": question, "answer": answer, "type":"morality"}
