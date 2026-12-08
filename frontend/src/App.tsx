@@ -3,6 +3,14 @@ import { useEffect, useState } from 'react'
 type Status = 'loading' | 'ok' | 'error'
 type QuestionTopic = 'stoichiometry' | 'balancing' | 'molarity'
 
+// Add a new topic by adding one entry here (and the matching
+// QuestionTopic type above plus the backend question generator).
+const TOPICS: { value: QuestionTopic; label: string }[] = [
+  { value: 'stoichiometry', label: 'Stoichiometry' },
+  { value: 'balancing', label: 'Balancing' },
+  { value: 'molarity', label: 'Molarity' },
+]
+
 function App() {
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState<Status>('loading')
@@ -73,39 +81,72 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>AP Chem Study Tool</h1>
-      <p>
-        Backend says: {status === 'loading' && <em>loading…</em>}
-        {status === 'ok' && <strong>{message}</strong>}
-        {status === 'error' && (
-          <span className="error">could not reach the backend. Is Flask running?</span>
-        )}
-      </p>
-      <div>
-        <label htmlFor="questionTopic">Select Question Topic: </label>
-        <select id="questionTopic" value={questionTopic} onChange={handleQuestionTopicChange}>
-          <option value="stoichiometry">Stoichiometry</option>
-          <option value="balancing">Balancing</option>
-          <option value="molarity">Molarity</option>
-        </select>
+    <div className="page">
+      <header className="topbar">
+        <div className="topbar-title">AP Chem Study Tool</div>
+      </header>
+
+      <div className="content">
+        <main className="card">
+          <h1>AP Chem Study Tool</h1>
+          <p className="backend-status">
+            Backend says: {status === 'loading' && <em>loading…</em>}
+            {status === 'ok' && <strong>{message}</strong>}
+            {status === 'error' && (
+              <span className="error">could not reach the backend. Is Flask running?</span>
+            )}
+          </p>
+
+          <div>
+            <label className="field-label" htmlFor="questionTopic">
+              Select Question Topic
+            </label>
+            <select
+              id="questionTopic"
+              className="topic-select"
+              value={questionTopic}
+              onChange={handleQuestionTopicChange}
+            >
+              {TOPICS.map((topic) => (
+                <option key={topic.value} value={topic.value}>
+                  {topic.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="question-box">
+            <div className="field-label">
+              <strong>Question</strong>
+            </div>
+            <p className="question-text">{question}</p>
+          </div>
+
+          <div>
+            <label className="field-label" htmlFor="answer">
+              Enter your answer
+            </label>
+            <div className="answer-row">
+              <input
+                id="answer"
+                type="text"
+                value={answer}
+                onChange={handleAnswerChange}
+                placeholder="Type your answer here"
+              />
+              <button className="submit-button" onClick={handleSubmit}>
+                Submit →
+              </button>
+            </div>
+          </div>
+          {result && (
+            <p className="result">
+              <strong>Result:</strong> {result}
+            </p>
+          )}
+        </main>
       </div>
-      <div>
-        <p><strong>Question:</strong> {question}</p>
-      </div>
-      <div>
-        <label htmlFor="answer">Enter your answer: </label>
-        <input
-          id="answer"
-          type="text"
-          value={answer}
-          onChange={handleAnswerChange}
-          placeholder="Type your answer here"
-        />
-      </div>
-      <button onClick={handleSubmit}>Submit</button>
-      {result && <p><strong>Result:</strong> {result}</p>}
-    </main>
+    </div>
   )
 }
 
