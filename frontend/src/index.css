@@ -139,3 +139,26 @@ body {
 .error {
   color: #ff8a80;
 }
+
+.question_type {
+  font-weight:bold;
+  text-align: left;
+}
+
+.bold {
+  font-weight: bold;
+}
+
+ul {
+  margin-top: -10px;
+  display: inline-block;
+  text-align: left;
+}
+
+.format_guide {
+  text-align: left;
+}
+
+.center {
+  text-align: center;
+}

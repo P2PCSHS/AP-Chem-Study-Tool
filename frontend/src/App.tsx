@@ -146,6 +146,20 @@ function App() {
           )}
         </main>
       </div>
+      <div className="content">
+            <main className="card format_guide">
+              <h1 className="center">Answer Format Guide</h1>
+              <h3 className = "question_type">Stoichiometry</h3>
+              <p><span className="bold">Format:</span> Answers should be in the format: Limiting Reagent, # of moles of first product created.</p>
+              <p><span className = "bold">Example question:</span> 3 moles of H2 and 6 moles of O2</p>
+              <p><span className = "bold">Answer:</span> H2, 3</p>
+              <p className = "bold">Other Notes:</p>
+              <ul>
+                <li>Ensure there is a comma between the limiting reagent and moles produced</li>
+                <li>Capitalization and Spaces are not considered.</li>
+              </ul>
+            </main>
+      </div>
     </div>
   )
 }
