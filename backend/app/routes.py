@@ -4,7 +4,6 @@ Add new endpoints here, or create more blueprints as the project grows.
 """
 
 from flask import Blueprint, jsonify, request
-import json
 from app.questions import Questions
 
 api = Blueprint("api", __name__)
@@ -55,20 +54,35 @@ def validate_user_answer(topic, user_answer):
     return None
 
 
+def normalize_equation(equation):
+    """Normalize spaces, arrows, and explicit coefficient-one terms."""
+    sides = equation.replace("→", "->").split("->")
+    if len(sides) != 2:
+        return "".join(equation.split())
+
+    normalized_sides = []
+    for side in sides:
+        terms = []
+        for term in side.split("+"):
+            term = "".join(term.split())
+            if term.startswith("1") and len(term) > 1 and (
+                term[1].isupper() or term[1] == "("
+            ):
+                term = term[1:]
+            terms.append(term)
+        normalized_sides.append("+".join(terms))
+    return "->".join(normalized_sides)
+
+
 @api.post("/check-answer")
 def check_answer():
     """Check the answer sent from the frontend."""
     data = request.get_json()
 
-    "debugging"
-    print("data",data)
-
     question_id = data.get("id")
     user_answer = data.get("answer")
 
-    if not question_id or not user_answer:
-        """Debugging print statement"""
-        print("fail:no id or answer")
+    if not question_id or not isinstance(user_answer, str) or not user_answer.strip():
         return jsonify({"error": "Missing question ID or answer"}), 400
 
     # Retrieve the question from memory
@@ -80,54 +94,58 @@ def check_answer():
 
         return jsonify({"error": "Invalid question ID"}), 400
 
-    # Get the correct answer
     correct_answer = question_data["answer"]
+    topic = question_data["type"]
+    incorrect_response = {"result": "incorrect", "correct_answer": correct_answer}
 
-    # Parse the user's answer
-    try:
-        parts=user_answer.split(",")
-        user_answer={
-            "limiting_reagent":parts[0],
-            "products":{
-                "H2O":float(parts[1])
+    if topic == "stoichiometry":
+        first_product = next(iter(correct_answer["products"]))
+        parts = [part.strip() for part in user_answer.split(",")]
+        if len(parts) != 2 or not parts[0]:
+            return jsonify({
+                "error": "Invalid answer format. Use 'limiting reagent, moles of first product'."
+            }), 400
+        try:
+            parsed_answer = {
+                "limiting_reagent": parts[0],
+                "products": {first_product: float(parts[1])},
             }
-        }
-    except json.JSONDecodeError:
-        """debugging"""
-        print("fail:bad answer format")
-        return jsonify({"error": "Invalid answer format"}), 400
+        except ValueError:
+            return jsonify({"error": "Invalid answer format"}), 400
 
-    # Validate the user's answer
-    validation_error = validate_user_answer(question_data["type"], user_answer)
-    if validation_error:
-        """debugging"""
-        print("fail:", validation_error)
-        return jsonify({"error": validation_error}), 400
+        validation_error = validate_user_answer(topic, parsed_answer)
+        if validation_error:
+            return jsonify({"error": validation_error}), 400
 
-    # Compare the user's answer with the correct answer
-    limiting_correct=(
-        user_answer["limiting_reagent"].strip().lower()
-        ==
-        correct_answer["limiting_reagent"].strip().lower()
-    )
-    products_correct=all(
-        abs(user_answer["products"].get(k, 0) - v) < 0.01
-            for k, v in correct_answer["products"].items()
-    )    
-
-
-    """Debugging print statements"""
-    print("User answer:", user_answer)
-
-    print("Correct answer:", correct_answer)
-    print("Limiting correct:", limiting_correct)
-    print("Products correct:", products_correct)
-    if limiting_correct and products_correct:
-        return jsonify({"result": "correct"})
+        limiting_correct = (
+            parsed_answer["limiting_reagent"].lower()
+            == correct_answer["limiting_reagent"].strip().lower()
+        )
+        products_correct = (
+            abs(
+                parsed_answer["products"][first_product]
+                - correct_answer["products"][first_product]
+            )
+            < 0.01
+        )
+        is_correct = limiting_correct and products_correct
+        incorrect_response.update(
+            {
+                "limiting_reagent_correct": limiting_correct,
+                "products_correct": products_correct,
+            }
+        )
+    elif topic == "balancing":
+        is_correct = normalize_equation(user_answer) == normalize_equation(correct_answer)
+    elif topic == "molarity":
+        try:
+            submitted_molarity = float(user_answer.strip())
+        except ValueError:
+            return jsonify({"error": "Enter the molarity as a number in M."}), 400
+        is_correct = abs(submitted_molarity - float(correct_answer)) < 0.01
     else:
-        return jsonify({
-            "result": "incorrect", 
-            "correct_answer": correct_answer, 
-            "limiting_reagent_correct":limiting_correct, 
-            "products_correct":products_correct
-        })
+        return jsonify({"error": "Unsupported question type"}), 400
+
+    if is_correct:
+        return jsonify({"result": "correct"})
+    return jsonify(incorrect_response)

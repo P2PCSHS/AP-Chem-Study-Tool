@@ -56,7 +56,8 @@ class Questions:
             [f"{moles} moles of {reactant}" for reactant, moles in reactant_moles.items()]
         )
         question = (
-            f"Given {reactants_str}, what is the limiting reagent and how many moles of each product are formed? "
+            f"Given {reactants_str}, what is the limiting reagent and how many moles of the first "
+            "product are formed? "
             f"The reaction is: {Questions.format_reaction(reaction)}"
         )
 
@@ -93,6 +94,13 @@ class Questions:
             {"equation": "H2 + O2 -> H2O", "answer": "2H2 + O2 -> 2H2O"},
             {"equation": "N2 + H2 -> NH3", "answer": "N2 + 3H2 -> 2NH3"},
             {"equation": "C3H8 + O2 -> CO2 + H2O", "answer": "C3H8 + 5O2 -> 3CO2 + 4H2O"},
+            {"equation": "Na + Cl2 -> NaCl", "answer": "2Na + Cl2 -> 2NaCl"},
+            {"equation": "Al + O2 -> Al2O3", "answer": "4Al + 3O2 -> 2Al2O3"},
+            {"equation": "Fe + O2 -> Fe2O3", "answer": "4Fe + 3O2 -> 2Fe2O3"},
+            {"equation": "KClO3 -> KCl + O2", "answer": "2KClO3 -> 2KCl + 3O2"},
+            {"equation": "C2H6 + O2 -> CO2 + H2O", "answer": "2C2H6 + 7O2 -> 4CO2 + 6H2O"},
+            {"equation": "Al + HCl -> AlCl3 + H2", "answer": "2Al + 6HCl -> 2AlCl3 + 3H2"},
+            {"equation": "NaOH + H2SO4 -> Na2SO4 + H2O", "answer": "2NaOH + H2SO4 -> Na2SO4 + 2H2O"},
         ]
         selected = random.choice(equations)
 
@@ -108,11 +116,15 @@ class Questions:
         Generates a molarity question.
         Example: "What is the molarity of a solution with 2 moles of solute in 1 liter of solution?"
         """
-        moles = random.randint(1, 5)
-        volume = random.randint(1, 3)  # Volume in liters
+        solute = random.choice(["NaCl", "KNO3", "glucose"])
+        moles = random.randint(1, 10)
+        volume = random.randint(1, 5)  # Volume in liters
         molarity = round(moles / volume, 2)
 
-        question = f"What is the molarity of a solution with {moles} moles of solute in {volume} liters of solution?"
+        question = (
+            f"What is the molarity of a solution with {moles} moles of {solute} "
+            f"in {volume} liters of solution?"
+        )
         answer = str(molarity)
 
-        return {"question": question, "answer": answer, "type":"morality"}
+        return {"question": question, "answer": answer, "type": "molarity"}

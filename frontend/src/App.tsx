@@ -11,6 +11,24 @@ const TOPICS: { value: QuestionTopic; label: string }[] = [
   { value: 'molarity', label: 'Molarity' },
 ]
 
+const formatQuestionForDisplay = (question: string, topic: QuestionTopic) => {
+  if (topic !== 'stoichiometry') {
+    return question
+  }
+
+  const reactionMarker = 'The reaction is: '
+  const reactionStart = question.lastIndexOf(reactionMarker)
+  if (reactionStart === -1) {
+    return question
+  }
+
+  const equationStart = reactionStart + reactionMarker.length
+  const displayedEquation = question
+    .slice(equationStart)
+    .replace(/(^|[+>]\s*)\d+(?=[A-Z(])/g, '$1#')
+  return `${question.slice(0, equationStart)}${displayedEquation}`
+}
+
 function App() {
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState<Status>('loading')
@@ -39,7 +57,7 @@ function App() {
         if (data.error) {
           setQuestion('Error fetching question.')
         } else {
-          setQuestion(data.question)
+          setQuestion(formatQuestionForDisplay(data.question, questionTopic))
           setQuestionId(data.id) // Store the question ID
         }
       })
@@ -67,17 +85,67 @@ function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: questionId, answer: answer.trim() }), // Include the question ID
     })
-      .then((response) => response.json())
-      .then((data) => {
+      .then(async (response) => {
+        let data: {
+          result?: string
+          error?: string
+          correct_answer?: unknown
+        }
+        try {
+          data = await response.json()
+        } catch {
+          setResult(`Error checking answer: server returned invalid data (HTTP ${response.status}).`)
+          return
+        }
+
+        if (data.error) {
+          setResult(`Error checking answer: ${data.error}`)
+          return
+        }
+
         if (data.result === 'correct') {
+          setAnswer('')
           setResult('Correct!')
+          fetch(`/api/question/${questionTopic}`)
+            .then(async (nextResponse) => {
+              let nextQuestion: {
+                id?: string
+                question?: string
+                error?: string
+              }
+              try {
+                nextQuestion = await nextResponse.json()
+              } catch {
+                setResult(
+                  `Correct, but the next question response was invalid (HTTP ${nextResponse.status}).`,
+                )
+                return
+              }
+
+              if (nextQuestion.error) {
+                setResult(`Correct, but could not load the next question: ${nextQuestion.error}`)
+              } else if (
+                !nextResponse.ok ||
+                typeof nextQuestion.id !== 'string' ||
+                typeof nextQuestion.question !== 'string'
+              ) {
+                setResult(
+                  `Correct, but could not load the next question (HTTP ${nextResponse.status}).`,
+                )
+              } else {
+                setQuestion(formatQuestionForDisplay(nextQuestion.question, questionTopic))
+                setQuestionId(nextQuestion.id)
+                setResult('Correct! Here is your next question.')
+              }
+            })
+            .catch(() => setResult('Correct, but could not load the next question.'))
         } else if (data.result === 'incorrect') {
           setResult(`Incorrect. The correct answer is: ${JSON.stringify(data.correct_answer)}`)
         } else {
-          setResult('Error checking answer.')
+          setResult(`Error checking answer: unexpected response (HTTP ${response.status}).`)
         }
       })
-      .catch(() => setResult('Error checking answer.'))
+      .catch(() => setResult('Error checking answer: could not reach the server.'))
   }
 
   return (
@@ -150,20 +218,31 @@ function App() {
             <main className="card format_guide">
               <h1 className="center">Answer Format Guide</h1>
               <h3 className = "question_type">Stoichiometry</h3>
-              <p><span className="bold">Format:</span> Answers should be in the format: Limiting Reagent, # of moles of first product created.</p>
-              <p><span className = "bold">Example question:</span> 3 moles of H2 and 6 moles of O2</p>
-              <p><span className = "bold">Answer:</span> H2, 3</p>
+              <p><span className="bold">Format:</span> Limiting reagent, moles of the first product formed when the limiting reagent fully reacts.</p>
+              <p><span className = "bold">Example question:</span> 3 moles of H2 and 6 moles of O2; 2H2 + O2 -&gt; 2H2O</p>
+              <p><span className = "bold">Answer to enter:</span> H2, 3</p>
+              <p>Here 3 is the amount of the first product (H2O) in moles.</p>
               <p className = "bold">Other Notes:</p>
               <ul>
                 <li>Ensure there is a comma between the limiting reagent and moles produced</li>
-                <li>Capitalization and Spaces are not considered.</li>
+                <li>Capitalization and spaces are not considered.</li>
               </ul>
+              <h3 className="question_type">Balancing</h3>
+              <p>Enter the fully balanced equation include coefficients and using -&gt; between reactants and products.</p>
+              <p><span className="bold">Example question:</span> H2 + O2 -&gt; H2O</p>
+              <p><span className="bold">Answer to enter:</span> 2H2 + O2 -&gt; 2H2O</p>
+              <p>Spaces are optional and a coefficient of 1 isn't necessary.</p>
+              <h3 className="question_type">Molarity</h3>
+              <p>Enter the numeric molarity only.</p>
+              <p><span className="bold">Example question:</span> What is the molarity of 0.5 moles of NaCl in 2 liters of solution?</p>
+              <p><span className="bold">Answer to enter:</span> 0.25</p>
             </main>
       </div>
     </div>
   )
 }
 
+// idk what validate answer is doing at this point since come of its functionality is fone
 const validateAnswer = (topic: QuestionTopic, answer: string): boolean => {
   if (topic === 'stoichiometry') {
     try {
