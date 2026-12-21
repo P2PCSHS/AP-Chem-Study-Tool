@@ -1,5 +1,10 @@
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   color-scheme: dark;
   color: #eef6ff;
 }
@@ -141,7 +146,7 @@ body {
 }
 
 .question_type {
-  font-weight:bold;
+  font-weight: bold;
   text-align: left;
 }
 

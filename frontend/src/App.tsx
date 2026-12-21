@@ -94,7 +94,9 @@ function App() {
         try {
           data = await response.json()
         } catch {
-          setResult(`Error checking answer: server returned invalid data (HTTP ${response.status}).`)
+          setResult(
+            `Error checking answer: server returned invalid data (HTTP ${response.status}).`,
+          )
           return
         }
 
@@ -215,28 +217,48 @@ function App() {
         </main>
       </div>
       <div className="content">
-            <main className="card format_guide">
-              <h1 className="center">Answer Format Guide</h1>
-              <h3 className = "question_type">Stoichiometry</h3>
-              <p><span className="bold">Format:</span> Limiting reagent, moles of the first product formed when the limiting reagent fully reacts.</p>
-              <p><span className = "bold">Example question:</span> 3 moles of H2 and 6 moles of O2; 2H2 + O2 -&gt; 2H2O</p>
-              <p><span className = "bold">Answer to enter:</span> H2, 3</p>
-              <p>Here 3 is the amount of the first product (H2O) in moles.</p>
-              <p className = "bold">Other Notes:</p>
-              <ul>
-                <li>Ensure there is a comma between the limiting reagent and moles produced</li>
-                <li>Capitalization and spaces are not considered.</li>
-              </ul>
-              <h3 className="question_type">Balancing</h3>
-              <p>Enter the fully balanced equation include coefficients and using -&gt; between reactants and products.</p>
-              <p><span className="bold">Example question:</span> H2 + O2 -&gt; H2O</p>
-              <p><span className="bold">Answer to enter:</span> 2H2 + O2 -&gt; 2H2O</p>
-              <p>Spaces are optional and a coefficient of 1 isn't necessary.</p>
-              <h3 className="question_type">Molarity</h3>
-              <p>Enter the numeric molarity only.</p>
-              <p><span className="bold">Example question:</span> What is the molarity of 0.5 moles of NaCl in 2 liters of solution?</p>
-              <p><span className="bold">Answer to enter:</span> 0.25</p>
-            </main>
+        <main className="card format_guide">
+          <h1 className="center">Answer Format Guide</h1>
+          <h3 className="question_type">Stoichiometry</h3>
+          <p>
+            <span className="bold">Format:</span> Limiting reagent, moles of the first product
+            formed when the limiting reagent fully reacts.
+          </p>
+          <p>
+            <span className="bold">Example question:</span> 3 moles of H2 and 6 moles of O2; 2H2 +
+            O2 -&gt; 2H2O
+          </p>
+          <p>
+            <span className="bold">Answer to enter:</span> H2, 3
+          </p>
+          <p>Here 3 is the amount of the first product (H2O) in moles.</p>
+          <p className="bold">Other Notes:</p>
+          <ul>
+            <li>Ensure there is a comma between the limiting reagent and moles produced</li>
+            <li>Capitalization and spaces are not considered.</li>
+          </ul>
+          <h3 className="question_type">Balancing</h3>
+          <p>
+            Enter the fully balanced equation include coefficients and using -&gt; between reactants
+            and products.
+          </p>
+          <p>
+            <span className="bold">Example question:</span> H2 + O2 -&gt; H2O
+          </p>
+          <p>
+            <span className="bold">Answer to enter:</span> 2H2 + O2 -&gt; 2H2O
+          </p>
+          <p>Spaces are optional and a coefficient of 1 isn't necessary.</p>
+          <h3 className="question_type">Molarity</h3>
+          <p>Enter the numeric molarity only.</p>
+          <p>
+            <span className="bold">Example question:</span> What is the molarity of 0.5 moles of
+            NaCl in 2 liters of solution?
+          </p>
+          <p>
+            <span className="bold">Answer to enter:</span> 0.25
+          </p>
+        </main>
       </div>
     </div>
   )
@@ -246,21 +268,21 @@ function App() {
 const validateAnswer = (topic: QuestionTopic, answer: string): boolean => {
   if (topic === 'stoichiometry') {
     try {
-      const parsed = JSON.parse(answer);
+      const parsed = JSON.parse(answer)
       return (
         typeof parsed.limiting_reagent === 'string' &&
         typeof parsed.products === 'object' &&
         Object.values(parsed.products).every((value) => typeof value === 'number')
-      );
+      )
     } catch {
-      return false;
+      return false
     }
   } else if (topic === 'balancing') {
-    return /^[A-Za-z0-9\s\+\->]+$/.test(answer.trim()); // Simple regex for chemical equations
+    return /^[A-Za-z0-9\s\+\->]+$/.test(answer.trim()) // Simple regex for chemical equations
   } else if (topic === 'molarity') {
-    return !isNaN(parseFloat(answer.trim())); // Check if it's a valid number
+    return !isNaN(parseFloat(answer.trim())) // Check if it's a valid number
   }
-  return false;
-};
+  return false
+}
 
 export default App
