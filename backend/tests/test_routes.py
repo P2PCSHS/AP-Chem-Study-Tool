@@ -1,4 +1,5 @@
 import pytest
+
 from app import create_app
 from app.questions import Questions
 from app.routes import QUESTIONS
@@ -123,14 +124,14 @@ def test_molarity_question_uses_randomized_solute_and_values(monkeypatch):
     assert "4 liters" in question_data["question"]
     assert question_data["answer"] == "0.75"
 
-def test_calorimetry_question_uses_mendeleev_specific_heat(monkeypatch):
+def test_thermal_equilibrium_question_uses_mendeleev_specific_heat(monkeypatch):
     monkeypatch.setattr("app.questions.random.choice", lambda metals: "Al")
     amounts = iter([50, 100, 100, 20])
     monkeypatch.setattr("app.questions.random.randint", lambda _minimum, _maximum: next(amounts))
 
-    question_data = Questions.calorimetry()
+    question_data = Questions.thermal_equilibrium()
 
-    assert question_data["type"] == "calorimetry"
+    assert question_data["type"] == "thermal_equilibrium"
     assert "Aluminum" in question_data["question"]
     assert "specific heat 0.897 J/(g·°C)" in question_data["question"]
     assert "round to the nearest whole degree Celsius" in question_data["question"]
@@ -187,25 +188,25 @@ def test_check_answer_molarity_rejects_non_numeric_answer(client, monkeypatch):
     assert response.status_code == 400
     assert "Enter the molarity as a number" in response.get_json()["error"]
 
-def test_check_answer_calorimetry_accepts_numeric_answer(client, monkeypatch):
-    question_data = {"type": "calorimetry", "answer": "28"}
-    monkeypatch.setitem(QUESTIONS, "calorimetry-question", question_data)
+def test_check_answer_thermal_equilibrium_accepts_numeric_answer(client, monkeypatch):
+    question_data = {"type": "thermal_equilibrium", "answer": "28"}
+    monkeypatch.setitem(QUESTIONS, "thermal-equilibrium-question", question_data)
 
     response = client.post(
         "/api/check-answer",
-        json={"id": "calorimetry-question", "answer": "28"},
+        json={"id": "thermal-equilibrium-question", "answer": "28"},
     )
 
     assert response.status_code == 200
     assert response.get_json()["result"] == "correct"
 
-def test_check_answer_calorimetry_rejects_non_numeric_answer(client, monkeypatch):
-    question_data = {"type": "calorimetry", "answer": "28"}
-    monkeypatch.setitem(QUESTIONS, "calorimetry-invalid", question_data)
+def test_check_answer_thermal_equilibrium_rejects_non_numeric_answer(client, monkeypatch):
+    question_data = {"type": "thermal_equilibrium", "answer": "28"}
+    monkeypatch.setitem(QUESTIONS, "thermal-equilibrium-invalid", question_data)
 
     response = client.post(
         "/api/check-answer",
-        json={"id": "calorimetry-invalid", "answer": "about 28 degrees"},
+        json={"id": "thermal-equilibrium-invalid", "answer": "about 28 degrees"},
     )
 
     assert response.status_code == 400

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 type Status = 'loading' | 'ok' | 'error'
-type QuestionTopic = 'stoichiometry' | 'balancing' | 'molarity' | 'calorimetry'
+type QuestionTopic = 'stoichiometry' | 'balancing' | 'molarity' | 'thermal_equilibrium'
 
 // Add a new topic by adding one entry here (and the matching
 // QuestionTopic type above plus the backend question generator).
@@ -9,7 +9,7 @@ const TOPICS: { value: QuestionTopic; label: string }[] = [
   { value: 'stoichiometry', label: 'Stoichiometry' },
   { value: 'balancing', label: 'Balancing' },
   { value: 'molarity', label: 'Molarity' },
-  { value: 'calorimetry', label: 'Calorimetry' },
+  { value: 'thermal_equilibrium', label: 'Thermal Equilibrium' },
 ]
 
 const formatQuestionForDisplay = (question: string, topic: QuestionTopic) => {
@@ -81,7 +81,7 @@ function App() {
       return
     }
 
-    if (questionTopic === 'calorimetry' && !validateAnswer(questionTopic, answer)) {
+    if (questionTopic === 'thermal_equilibrium' && !validateAnswer(questionTopic, answer)) {
       setResult('Enter the final temperature as a number in °C.')
       return
     }
@@ -264,7 +264,7 @@ function App() {
           <p>
             <span className="bold">Answer to enter:</span> 0.25
           </p>
-          <h3 className="question_type">Calorimetry</h3>
+          <h3 className="question_type">Thermal Equilibrium</h3>
           <p>
             Enter the final equilibrium temperature of both substances in °C, rounded to the nearest
             whole degree.
@@ -295,7 +295,7 @@ const validateAnswer = (topic: QuestionTopic, answer: string): boolean => {
     return /^[A-Za-z0-9\s+>-]+$/.test(answer.trim()) // Simple regex for chemical equations
   } else if (topic === 'molarity') {
     return !isNaN(parseFloat(answer.trim())) // Check if it's a valid number
-  } else if (topic === 'calorimetry') {
+  } else if (topic === 'thermal_equilibrium') {
     return answer.trim() !== '' && Number.isFinite(Number(answer))
   }
   return false

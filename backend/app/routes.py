@@ -4,6 +4,7 @@ Add new endpoints here, or create more blueprints as the project grows.
 """
 
 from flask import Blueprint, jsonify, request
+
 from app.questions import Questions
 
 api = Blueprint("api", __name__)
@@ -143,7 +144,7 @@ def check_answer():
         except ValueError:
             return jsonify({"error": "Enter the molarity as a number in M."}), 400
         is_correct = abs(submitted_molarity - float(correct_answer)) < 0.01
-    elif topic == "calorimetry":
+    elif topic == "thermal_equilibrium":
         try:
             submitted_temp = float(user_answer.strip())
         except ValueError:

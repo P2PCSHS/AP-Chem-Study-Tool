@@ -1,5 +1,7 @@
 import random
+
 from mendeleev import element
+
 
 class Questions:
     @staticmethod
@@ -13,8 +15,8 @@ class Questions:
             return Questions.balancing()
         elif question_type == "molarity":
             return Questions.molarity()
-        elif question_type == "calorimetry":
-            return Questions.calorimetry()
+        elif question_type == "thermal_equilibrium":
+            return Questions.thermal_equilibrium()
         else:
             return {"error": "Invalid question type"}
 
@@ -133,8 +135,8 @@ class Questions:
         return {"question": question, "answer": answer, "type": "molarity"}
 
     @staticmethod
-    def calorimetry():
-        """Generate a metal-in-water calorimetry question."""
+    def thermal_equilibrium():
+        """Generate a metal-in-water thermal equilibrium question."""
         metal = element(random.choice(["Al", "Cu", "Fe", "Zn"]))
         metal_mass = random.randint(20, 100)
         metal_initial_temp = random.randint(0, 100)
@@ -157,5 +159,5 @@ class Questions:
         return {
             "question": question,
             "answer": str(int(final_temp + 0.5)),
-            "type": "calorimetry",
+            "type": "thermal_equilibrium",
         }
