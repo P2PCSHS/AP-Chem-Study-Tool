@@ -270,6 +270,12 @@ function App() {
             whole degree.
           </p>
           <p>
+            <span className="bold">Example question:</span> A 50 g sample of Aluminum at 100 °C
+            (specific heat 0.897 J/(g·°C)) is placed in 100 g of water at 20 °C. Assuming no heat
+            is lost to the surroundings, what is the final temperature of both the metal and the
+            water?
+          </p>
+          <p>
             <span className="bold">Example answer:</span> 28
           </p>
         </main>
