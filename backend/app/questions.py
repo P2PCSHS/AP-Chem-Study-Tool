@@ -30,8 +30,14 @@ class Questions:
         reactions = [
             {"reactants": {"H2": 2, "O2": 1}, "products": {"H2O": 2}},  # 2H2 + O2 -> 2H2O
             {"reactants": {"N2": 1, "H2": 3}, "products": {"NH3": 2}},  # N2 + 3H2 -> 2NH3
-            {"reactants": {"C3H8": 1, "O2": 5}, "products": {"CO2": 3, "H2O": 4}},  # C3H8 + 5O2 -> 3CO2 + 4H2O
-            {"reactants": {"CH4": 1, "O2": 2}, "products": {"CO2": 1, "H2O": 2}},  # CH4 + 2O2 -> CO2 + 2H2O
+            {
+                "reactants": {"C3H8": 1, "O2": 5},
+                "products": {"CO2": 3, "H2O": 4},
+            },  # C3H8 + 5O2 -> 3CO2 + 4H2O
+            {
+                "reactants": {"CH4": 1, "O2": 2},
+                "products": {"CO2": 1, "H2O": 2},
+            },  # CH4 + 2O2 -> CO2 + 2H2O
         ]
 
         # Randomly select a reaction
@@ -72,7 +78,7 @@ class Questions:
             "products": product_moles,
         }
 
-        return {"question": question, "answer": answer, "type":"stoichiometry"}
+        return {"question": question, "answer": answer, "type": "stoichiometry"}
 
     @staticmethod
     def format_reaction(reaction):
@@ -88,7 +94,7 @@ class Questions:
         )
         return f"{reactants} -> {products}"
 
-   # Temp that is just a placeholder so we could have 3
+    # Temp that is just a placeholder so we could have 3
     @staticmethod
     def balancing():
         """
@@ -105,16 +111,19 @@ class Questions:
             {"equation": "KClO3 -> KCl + O2", "answer": "2KClO3 -> 2KCl + 3O2"},
             {"equation": "C2H6 + O2 -> CO2 + H2O", "answer": "2C2H6 + 7O2 -> 4CO2 + 6H2O"},
             {"equation": "Al + HCl -> AlCl3 + H2", "answer": "2Al + 6HCl -> 2AlCl3 + 3H2"},
-            {"equation": "NaOH + H2SO4 -> Na2SO4 + H2O", "answer": "2NaOH + H2SO4 -> Na2SO4 + 2H2O"},
+            {
+                "equation": "NaOH + H2SO4 -> Na2SO4 + H2O",
+                "answer": "2NaOH + H2SO4 -> Na2SO4 + 2H2O",
+            },
         ]
         selected = random.choice(equations)
 
         question = f"Balance the equation: {selected['equation']}"
         answer = selected["answer"]
 
-        return {"question": question, "answer": answer, "type":"balancing"}
+        return {"question": question, "answer": answer, "type": "balancing"}
 
-   # Temp that is just a placeholder so we could have 3
+    # Temp that is just a placeholder so we could have 3
     @staticmethod
     def molarity():
         """
@@ -144,14 +153,25 @@ class Questions:
         water_initial_temp = random.randint(15, 30)
         water_specific_heat = 4.184
 
-        #I think this mass works out but if you could double check Alden (or anyone who has done AP Chem)
+        # I think this mass works out but if you could double check Alden (or anyone who has done AP Chem)
         final_temp = (
             metal_mass * metal.specific_heat * metal_initial_temp
             + water_mass * water_specific_heat * water_initial_temp
         ) / (metal_mass * metal.specific_heat + water_mass * water_specific_heat)
 
         question = (
-            "A " + str(metal_mass) + " g sample of " + metal.name + " at " + str(metal_initial_temp) + " °C (specific heat " + str(metal.specific_heat) + " J/(g·°C)) is placed in " + str(water_mass) + " g of water at " + str(water_initial_temp)
+            "A "
+            + str(metal_mass)
+            + " g sample of "
+            + metal.name
+            + " at "
+            + str(metal_initial_temp)
+            + " °C (specific heat "
+            + str(metal.specific_heat)
+            + " J/(g·°C)) is placed in "
+            + str(water_mass)
+            + " g of water at "
+            + str(water_initial_temp)
             + " °C. Assuming no heat is lost to the surroundings, what is the final "
             "temperature of both the metal and the water? Use 4.184 J/(g·°C) for "
             "water and round to the nearest whole degree Celsius."

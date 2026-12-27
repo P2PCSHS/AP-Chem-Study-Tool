@@ -4,7 +4,8 @@ from app import create_app
 from app.questions import Questions
 from app.routes import QUESTIONS
 
-#This file is just a bunch of checking stuff basically don't worry about it too much
+# This file is just a bunch of checking stuff basically don't worry about it too much
+
 
 @pytest.fixture
 def client():
@@ -24,8 +25,9 @@ def test_health(client):
     assert response.status_code == 200
     assert response.get_json()["status"] == "ok"
 
-#Monkey patch is the way to like change the questions without messing them up
-#it just kind of works
+
+# Monkey patch is the way to like change the questions without messing them up
+# it just kind of works
 def test_check_answer_stoichiometry_correct(client, monkeypatch):
     # Mock the question data
     question_data = {
@@ -33,7 +35,7 @@ def test_check_answer_stoichiometry_correct(client, monkeypatch):
         "answer": {
             "limiting_reagent": "H2",
             "products": {"H2O": 2.0},
-        }
+        },
     }
     monkeypatch.setitem(QUESTIONS, "stoichiometry-correct", question_data)
     response = client.post(
@@ -50,7 +52,7 @@ def test_check_answer_stoichiometry_incorrect(client, monkeypatch):
         "answer": {
             "limiting_reagent": "H2",
             "products": {"H2O": 2.0},
-        }
+        },
     }
     monkeypatch.setitem(QUESTIONS, "stoichiometry-incorrect", question_data)
     response = client.post(
@@ -85,9 +87,7 @@ def test_stoichiometry_calculates_moles_from_balanced_ratios(monkeypatch):
     monkeypatch.setattr(
         "app.questions.random.choice",
         lambda reactions: next(
-            reaction
-            for reaction in reactions
-            if reaction["reactants"] == {"C3H8": 1, "O2": 5}
+            reaction for reaction in reactions if reaction["reactants"] == {"C3H8": 1, "O2": 5}
         ),
     )
     amounts = iter([2, 6])
@@ -124,6 +124,7 @@ def test_molarity_question_uses_randomized_solute_and_values(monkeypatch):
     assert "4 liters" in question_data["question"]
     assert question_data["answer"] == "0.75"
 
+
 def test_thermal_equilibrium_question_uses_mendeleev_specific_heat(monkeypatch):
     monkeypatch.setattr("app.questions.random.choice", lambda metals: "Al")
     amounts = iter([50, 100, 100, 20])
@@ -136,6 +137,7 @@ def test_thermal_equilibrium_question_uses_mendeleev_specific_heat(monkeypatch):
     assert "specific heat 0.897 J/(g·°C)" in question_data["question"]
     assert "round to the nearest whole degree Celsius" in question_data["question"]
     assert question_data["answer"] == "28"
+
 
 def test_check_answer_balancing_accepts_spaces_arrow_and_coefficient_one(client, monkeypatch):
     question_data = {"type": "balancing", "answer": "N2 + 3H2 -> 2NH3"}
@@ -188,6 +190,7 @@ def test_check_answer_molarity_rejects_non_numeric_answer(client, monkeypatch):
     assert response.status_code == 400
     assert "Enter the molarity as a number" in response.get_json()["error"]
 
+
 def test_check_answer_thermal_equilibrium_accepts_numeric_answer(client, monkeypatch):
     question_data = {"type": "thermal_equilibrium", "answer": "28"}
     monkeypatch.setitem(QUESTIONS, "thermal-equilibrium-question", question_data)
@@ -200,6 +203,7 @@ def test_check_answer_thermal_equilibrium_accepts_numeric_answer(client, monkeyp
     assert response.status_code == 200
     assert response.get_json()["result"] == "correct"
 
+
 def test_check_answer_thermal_equilibrium_rejects_non_numeric_answer(client, monkeypatch):
     question_data = {"type": "thermal_equilibrium", "answer": "28"}
     monkeypatch.setitem(QUESTIONS, "thermal-equilibrium-invalid", question_data)
@@ -211,6 +215,7 @@ def test_check_answer_thermal_equilibrium_rejects_non_numeric_answer(client, mon
 
     assert response.status_code == 400
     assert "Enter the final temperature as a number" in response.get_json()["error"]
+
 
 def test_check_answer_invalid_format(client, monkeypatch):
     question_data = {

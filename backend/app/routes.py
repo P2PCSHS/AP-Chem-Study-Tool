@@ -66,9 +66,7 @@ def normalize_equation(equation):
         terms = []
         for term in side.split("+"):
             term = "".join(term.split())
-            if term.startswith("1") and len(term) > 1 and (
-                term[1].isupper() or term[1] == "("
-            ):
+            if term.startswith("1") and len(term) > 1 and (term[1].isupper() or term[1] == "("):
                 term = term[1:]
             terms.append(term)
         normalized_sides.append("+".join(terms))
@@ -89,7 +87,6 @@ def check_answer():
     # Retrieve the question from memory
     question_data = QUESTIONS.get(question_id)
     if not question_data:
-        
         """debugging"""
         print("fail: bad question id")
 
@@ -103,9 +100,9 @@ def check_answer():
         first_product = next(iter(correct_answer["products"]))
         parts = [part.strip() for part in user_answer.split(",")]
         if len(parts) != 2 or not parts[0]:
-            return jsonify({
-                "error": "Invalid answer format. Use 'limiting reagent, moles of first product'."
-            }), 400
+            return jsonify(
+                {"error": "Invalid answer format. Use 'limiting reagent, moles of first product'."}
+            ), 400
         try:
             parsed_answer = {
                 "limiting_reagent": parts[0],
@@ -124,8 +121,7 @@ def check_answer():
         )
         products_correct = (
             abs(
-                parsed_answer["products"][first_product]
-                - correct_answer["products"][first_product]
+                parsed_answer["products"][first_product] - correct_answer["products"][first_product]
             )
             < 0.01
         )
