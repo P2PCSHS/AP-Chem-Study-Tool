@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 type Status = 'loading' | 'ok' | 'error'
-type QuestionTopic = 'stoichiometry' | 'balancing' | 'molarity'
+type QuestionTopic = 'stoichiometry' | 'balancing' | 'molarity' | 'calorimetry'
 
 // Add a new topic by adding one entry here (and the matching
 // QuestionTopic type above plus the backend question generator).
@@ -9,6 +9,7 @@ const TOPICS: { value: QuestionTopic; label: string }[] = [
   { value: 'stoichiometry', label: 'Stoichiometry' },
   { value: 'balancing', label: 'Balancing' },
   { value: 'molarity', label: 'Molarity' },
+  { value: 'calorimetry', label: 'Calorimetry' },
 ]
 
 const formatQuestionForDisplay = (question: string, topic: QuestionTopic) => {
@@ -77,6 +78,11 @@ function App() {
   const handleSubmit = () => {
     if (!questionId) {
       setResult('Error: No question ID found.')
+      return
+    }
+
+    if (questionTopic === 'calorimetry' && !validateAnswer(questionTopic, answer)) {
+      setResult('Enter the final temperature as a number in °C.')
       return
     }
 
@@ -258,13 +264,21 @@ function App() {
           <p>
             <span className="bold">Answer to enter:</span> 0.25
           </p>
+          <h3 className="question_type">Calorimetry</h3>
+          <p>
+            Enter the final equilibrium temperature of both substances in °C, rounded to the nearest
+            whole degree.
+          </p>
+          <p>
+            <span className="bold">Example answer:</span> 28
+          </p>
         </main>
       </div>
     </div>
   )
 }
 
-// idk what validate answer is doing at this point since come of its functionality is fone
+// idk what validate answer is doing at this point since come of its functionality is for
 const validateAnswer = (topic: QuestionTopic, answer: string): boolean => {
   if (topic === 'stoichiometry') {
     try {
@@ -278,9 +292,11 @@ const validateAnswer = (topic: QuestionTopic, answer: string): boolean => {
       return false
     }
   } else if (topic === 'balancing') {
-    return /^[A-Za-z0-9\s\+\->]+$/.test(answer.trim()) // Simple regex for chemical equations
+    return /^[A-Za-z0-9\s+>-]+$/.test(answer.trim()) // Simple regex for chemical equations
   } else if (topic === 'molarity') {
     return !isNaN(parseFloat(answer.trim())) // Check if it's a valid number
+  } else if (topic === 'calorimetry') {
+    return answer.trim() !== '' && Number.isFinite(Number(answer))
   }
   return false
 }

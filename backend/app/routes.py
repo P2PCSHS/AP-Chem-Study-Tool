@@ -143,6 +143,12 @@ def check_answer():
         except ValueError:
             return jsonify({"error": "Enter the molarity as a number in M."}), 400
         is_correct = abs(submitted_molarity - float(correct_answer)) < 0.01
+    elif topic == "calorimetry":
+        try:
+            submitted_temp = float(user_answer.strip())
+        except ValueError:
+            return jsonify({"error": "Enter the final temperature as a number in °C."}), 400
+        is_correct = abs(submitted_temp - float(correct_answer)) < 0.01
     else:
         return jsonify({"error": "Unsupported question type"}), 400
 

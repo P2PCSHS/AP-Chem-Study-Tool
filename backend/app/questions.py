@@ -1,4 +1,5 @@
 import random
+from mendeleev import element
 
 class Questions:
     @staticmethod
@@ -12,6 +13,8 @@ class Questions:
             return Questions.balancing()
         elif question_type == "molarity":
             return Questions.molarity()
+        elif question_type == "calorimetry":
+            return Questions.calorimetry()
         else:
             return {"error": "Invalid question type"}
 
@@ -128,3 +131,31 @@ class Questions:
         answer = str(molarity)
 
         return {"question": question, "answer": answer, "type": "molarity"}
+
+    @staticmethod
+    def calorimetry():
+        """Generate a metal-in-water calorimetry question."""
+        metal = element(random.choice(["Al", "Cu", "Fe", "Zn"]))
+        metal_mass = random.randint(20, 100)
+        metal_initial_temp = random.randint(0, 100)
+        water_mass = random.randint(100, 300)
+        water_initial_temp = random.randint(15, 30)
+        water_specific_heat = 4.184
+
+        #I think this mass works out but if you could double check Alden (or anyone who has done AP Chem)
+        final_temp = (
+            metal_mass * metal.specific_heat * metal_initial_temp
+            + water_mass * water_specific_heat * water_initial_temp
+        ) / (metal_mass * metal.specific_heat + water_mass * water_specific_heat)
+
+        question = (
+            "A " + str(metal_mass) + " g sample of " + metal.name + " at " + str(metal_initial_temp) + " °C (specific heat " + str(metal.specific_heat) + " J/(g·°C)) is placed in " + str(water_mass) + " g of water at " + str(water_initial_temp)
+            + " °C. Assuming no heat is lost to the surroundings, what is the final "
+            "temperature of both the metal and the water? Use 4.184 J/(g·°C) for "
+            "water and round to the nearest whole degree Celsius."
+        )
+        return {
+            "question": question,
+            "answer": str(int(final_temp + 0.5)),
+            "type": "calorimetry",
+        }
